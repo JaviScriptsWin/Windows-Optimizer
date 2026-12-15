@@ -9,186 +9,166 @@ sc stop whesvc
 sc stop WSAIFabricSvc
 sc config whesvc start=disabled
 sc config WSAIFabricSvc start=disabled
+@echo off
+title Optimizador de Servicios Windows 11 - Diciembre 2026
+color 0A
 
-taskkill /f /IM  CrossDeviceResume.exe
+REM ============================================================================
+REM 1. NUEVOS SERVICIOS INNECESARIOS (IA, TELEFONIA, WIDGETS Y TELEMETRIA 2026)
+REM ============================================================================
 
-	REM -----  OpenVPN aplication
-sc stop OpenVPNService
-sc stop OpenVPNServiceInteractive
+REM --- Inteligencia Artificial (Copilot, Recall y AI Fabric) ---
+sc stop WSAIFabricSvc >nul 2>&1
+sc config WSAIFabricSvc start=disabled >nul 2>&1
+sc stop AarSvc >nul 2>&1
+taskkill /f /im Copilot.exe >nul 2>&1
+taskkill /f /im AIHost.exe >nul 2>&1
 
-	REM -----Office 201x -----
-sc stop ClickToRunSvc 
-taskkill /f /IM OfficeClickToRun.exe
-sc config ClickToRunSvc start=demand
+REM --- Telefonia y Sincronizacion Movil (Cross-Device / Enlace Movil) ---
+sc stop PhoneSvc >nul 2>&1
+sc config PhoneSvc start=disabled >nul 2>&1
+sc stop IpOverUsbSvc >nul 2>&1
+sc config IpOverUsbSvc start=disabled >nul 2>&1
+taskkill /f /im CrossDeviceResume.exe >nul 2>&1
+taskkill /f /im PhoneExperienceHost.exe >nul 2>&1
 
-	  REM  ----- Adobe Reader -------
-sc stop AdobeARMservice 
-sc stop AGMService
-sc stop AGSService
-taskkill /f /im armsvc*
-taskkill /f /im AdobeA*
-sc config adobearmservice start=demand
-sc config AGMService start=demand
-sc config AGSService start=demand
+REM --- Widgets y Panel de Noticias ---
+taskkill /f /im Widgets.exe >nul 2>&1
+taskkill /f /im WidgetService.exe >nul 2>&1
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Dsh" /v AllowNewsAndInterests /t REG_DWORD /d 0 /f >nul 2>&1
 
-sc config diagtrack start=disabled
-	REM ---optimizacion de la distribucion---
-sc stop DoSvc
+REM --- Telemetria, Salud del Sistema e Informes ---
+sc stop DiagTrack >nul 2>&1
+sc config DiagTrack start=disabled >nul 2>&1
+sc stop whesvc >nul 2>&1
+sc config whesvc start=disabled >nul 2>&1
+sc stop WerSvc >nul 2>&1
+sc config WerSvc start=disabled >nul 2>&1
+sc stop wisvc >nul 2>&1
+sc config wisvc start=disabled >nul 2>&1
+sc stop dmwappushservice >nul 2>&1
+sc config dmwappushservice start=disabled >nul 2>&1
 
-  	REM Servicio de repositorio de estado Tiene 2 servicios, uno con un nombre aleatorio ej: OneSyncSvc_jdu59okw (tocando OneSyncSvc afecta al otro)
-sc stop StateRepository
-sc config OneSyncSvc start=demand
+REM --- Funciones domesticas innecesarias (Mapas, Pagos NFC, Demo, Control Parental) ---
+sc stop MapsBroker >nul 2>&1
+sc config MapsBroker start=disabled >nul 2>&1
+sc stop SEMgrSvc >nul 2>&1
+sc config SEMgrSvc start=disabled >nul 2>&1
+sc stop RetailDemo >nul 2>&1
+sc config RetailDemo start=disabled >nul 2>&1
+sc stop WpcMonSvc >nul 2>&1
+sc config WpcMonSvc start=disabled >nul 2>&1
+sc stop lfsvc >nul 2>&1
+sc config lfsvc start=disabled >nul 2>&1
 
-   	REM -- redes virtuales Windows 
-sc stop hns
-sc stop nvagent
-	rem  Aplicación auxiliar IP
-sc stop iphlpsvc
-	rem PolicyAgent
-sc stop PolicyAgent
-	rem  servicio  NETBIOS sobre TCP/IP
-sc stop lmhosts
+REM ============================================================================
+REM 2. RENDIMIENTO, INDEXACION Y SERVICIOS POR USUARIO (COMODINES SEGUROS)
+REM ============================================================================
 
-sc stop TokenBroker   
-taskkill /IM UserOOBEBroker.exe /F
+REM --- SysMain (Superfetch - innecesario en discos SSD/NVMe) ---
+sc stop SysMain >nul 2>&1
+sc config SysMain start=disabled >nul 2>&1
 
-sc stop appxsvc
-	REM -----Pantallas tactiles Habilita la entrada de texto, la entrada expresiva, el teclado táctil, la escritura a mano y los IME.-----
-sc stop TextInputManagementService
+REM --- Windows Search (Comentar con REM si usas mucho la busqueda de archivos) ---
+sc stop WSearch >nul 2>&1
+sc config WSearch start=disabled >nul 2>&1
 
-   	REM ----- Servicio CTFMON (de Escritura a mano y pantalla tactil)
-sc stop tabletinputservice
-taskkill  /f /IM ctfmon.exe 
-REM sc config tabletinputservices start=demand
-	REM en Windows 11
-REM REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\TextInputManagementService" /v Start /t REG_DWORD /d 3 /f
+REM --- Servicios por sesion de usuario (usa powershell para evitar sufijos aleatorios) ---
+powershell -Command "Get-Service PimIndexMaintenanceSvc*, UserDataSvc*, UdkUserSvc*, UnistoreSvc*, OneSyncSvc* | Stop-Service -Force -ErrorAction SilentlyContinue" >nul 2>&1
+sc config OneSyncSvc start=demand >nul 2>&1
 
-REM elimina la tarea que lanza CTFMON pero en algunos Windows desaparece el cuadro de busqueda 
-REM schtasks /change /TN "\microsoft\windows\textservicesframework\msctfmonitor"  /Disable
+REM ============================================================================
+REM 3. VIRTUALIZACION (HYPER-V) Y REDES AVANZADAS
+REM ============================================================================
+REM Nota: No ejecutar si usas WSL2, Docker Desktop o maquinas virtuales Hyper-V
+for %%s in (vmms hvhost vmickvpexchange vmicheartbeat vmicrdv vmictimesync vmicshutdown vmicvmsession vmicvss vmicguestinterface UevAgentService hns nvagent) do (
+    sc stop %%s >nul 2>&1
+)
 
-sc stop msiservice
-	  rem ---Hyper-V----------
-sc stop vmms
-sc stop hvhost
-sc stop vmickvpexchange
-sc stop vmicheartbeat
-sc stop vmicrdv
-sc stop UevAgentService
-sc stop vmictimesync
-sc stop vmicheartbeat
-sc stop vmickvpexchange
-sc stop vmicshutdown
-sc stop vmicrdv
-sc stop vmicvmsession
-sc stop vmicvss
-sc stop vmicguestinterface
-	rem ----------------------
+REM --- Redes heredadas (NetBIOS y Acceso Remoto) ---
+sc stop lmhosts >nul 2>&1
+sc stop PolicyAgent >nul 2>&1
+sc stop RasMan >nul 2>&1
+sc stop RmSvc >nul 2>&1
+sc stop DusmSvc >nul 2>&1
 
-	REM --- Cola de Impresoras. No usar si se quiere imprimir o hacer PDFs
-sc stop spooler	
-sc stop mdm
-   rem -----Actualizaciones--------
-sc stop wuauserv
-   REM orquestador de actualizaciones
-sc stop UsoSvc
-   REM Microsoft Update Health Service
-sc stop WaaSMedicSvc
-   rem servicio optimizacion de distribucion
-sc stop DoSvc
-sc stop uhssvc
-   rem Equipo\HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\uhssvc
-   rem ----Fin Actualizaciones -------
+REM ============================================================================
+REM 4. HARDWARE ESPECIFICO (BIOMETRIA, TACTIL E IMPRESION)
+REM ============================================================================
 
-   rem geolocalizacion
-sc stop lfsvc 
-   rem modo radio y modo avion
-sc stop 
-   REM Uso de datos
-sc stop DusmSvc
-sc stop RasMan
-   rem portapapeles
-sc stop cbdhsvc_5d99e
-   rem Espia
-sc stop sysmain
-sc stop DiagTrack
-	rem sincroniza contactos.  Indexa los datos de contacto para buscar contactos rápidamente.Puede que no aparezcan todos los contactos en los resultados de la búsqueda.
-sc stop PimIndexMaintenanceSvc_8b178
-	rem sc config NPSMSvc start=disabled
-sc stop PimIndexMaintenanceSvc_5d99e
-   rem Proporciona a las aplicaciones acceso a datos de usuario estructurados, incluida información de contacto,calendarios,mensajes etc
-sc stop UserDataSvc_5d99e
-   REM basura
-sc stop UdkUserSvc_5d99e
-   rem prueba comercial
-sc stop RetailDemo
-   rem modo radio y modo avion
-sc stop RmSvc
-sc stop WSearch
-   rem servicio biometrico
-sc stop WbioSrvc
-   rem Administrador de pagos y NFC/SE
-sc stop SEMgrSvc
-   rem Administrador de conexiones de acceso remoto
-sc stop rasman
-   rem Administrador de cuentas web
-	REM ---------------
-sc stop tokenbroker
-sc config  tokenbroker start=demmand
-taskkill  /f /im   RuntimeBroker.exe
-taskkill  /f /im searchhost.exe 
-taskkill  /f /im StartMenuExperienceHost.exe 
-taskkill  /f /IM SystemSettingsBroker 
-taskkill  /F /IM Microsoft.Windows.Search_cw5n1h2txyewy
-taskkill  /f /IM SearchApp.exe 
-taskkill  /f /IM SgrmBroker.exe 
-taskkill  /f /IM TiWorker.exe
-	REM-------------
-sc stop XblAuthManager
-sc config XblAuthManager start= demand
+REM --- Biometria (Huella/Windows Hello) y Pantalla Tactil ---
+sc stop WbioSrvc >nul 2>&1
+sc stop TabletInputService >nul 2>&1
+REM Nota: No detener TextInputManagementService ni ctfmon.exe en Win11 o fallara el teclado en buscador
 
-rem How to turn off this update, it keeps my computer awake and wastes electricity
-rem My windows wasn't able to go sleep because of MoUsoCoreWorker.exe
-rem MoUsoCoreWorker.exe, also known as Mo USO Core Worker program, is a file from Microsoft
-rem  which is related to Windows Update. If your computer continually wakes from sleep, then this program could be responsible for it. Along with this, there are a few m
+REM --- Cola de Impresion (Descomentar solo si NUNCA imprimes ni generas PDF) ---
+REM sc stop spooler >nul 2>&1
 
-   Rem Servicio del sistema de notificaciones de inserción de Windows (para que ciertas aplicaciones de Windwows store se actualicen)
-sc stop WpnService
+REM ============================================================================
+REM 5. WINDOWS UPDATE (DETENCION TEMPORAL DE PROCESOS EN SEGUNDO PLANO)
+REM ============================================================================
+REM Se detienen para liberar RAM/CPU ahora, pero se dejan en Manual para no romper actualizaciones
+for %%u in (wuauserv UsoSvc WaaSMedicSvc DoSvc uhssvc) do (
+    sc stop %%u >nul 2>&1
+)
+taskkill /f /im MoUsoCoreWorker.exe >nul 2>&1
+taskkill /f /im TiWorker.exe >nul 2>&1
 
-taskkill  /f /im StartMenuExperienceHost.exe
-taskkill  /f /im GameBar.exe   
-taskkill  /f /IM GoogleUpdate.exe 
-taskkill  /f /IM GoogleCrashHandler.exe 
-taskkill  /f /IM GoogleCrashHandler64.exe 
-taskkill  /F /IM HelpPane.exe
-taskkill  /F  IM LockApp.exe
-taskkill  /f /im MSOSYNC.EXE 
-sc stop edgeupdate
-sc stop MicrosoftEdgeElevationService
-taskkill  /f /IM msedge.exe
-taskkill  /f /IM MicrosoftEdgeUpdate.exe 
-taskkill  /f /IM Microsoft.Photos.exe  
+REM ============================================================================
+REM 6. APLICACIONES DE TERCEROS Y BLOATWARE MICROSOFT
+REM ============================================================================
 
-	REM --------- Servicios de Telefono en Windows 1x
-taskkill  /f /IM PhoneExperienceHost.exe 
-taskkill  /f /IM YourPhone.exe
-sc stop IpOverUsbSvc
+REM --- Xbox y Game Bar (Detener si no juegas o no usas Game Pass) ---
+sc stop XblAuthManager >nul 2>&1
+sc config XblAuthManager start=demand >nul 2>&1
+sc stop XblGameSave >nul 2>&1
+sc config XblGameSave start=demand >nul 2>&1
+sc stop XboxNetApiSvc >nul 2>&1
+sc config XboxNetApiSvc start=demand >nul 2>&1
+taskkill /f /im GameBar.exe >nul 2>&1
+taskkill /f /im GameBarFTServer.exe >nul 2>&1
 
-taskkill /f /IM  Widgets.exe  
-taskkill /f /IM  Widgetservice.exe  
-REM to disable all Widgets
-REM  reg add "HKLM\SOFTWARE\Policies\Microsoft\Dsh" /v AllowNewsAndInterests /t REG_DWORD /d 0 /f
+REM --- Microsoft Edge (Procesos residentes y actualizadores) ---
+sc stop edgeupdate >nul 2>&1
+sc config edgeupdate start=demand >nul 2>&1
+sc stop MicrosoftEdgeElevationService >nul 2>&1
+sc config MicrosoftEdgeElevationService start=demand >nul 2>&1
+taskkill /f /im msedge.exe >nul 2>&1
+taskkill /f /im MicrosoftEdgeUpdate.exe >nul 2>&1
 
-reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\sysmain" /v Start /t REG_DWORD /d 4 /f
+REM --- Microsoft Office Click-to-Run ---
+sc stop ClickToRunSvc >nul 2>&1
+sc config ClickToRunSvc start=demand >nul 2>&1
+taskkill /f /im OfficeClickToRun.exe >nul 2>&1
+taskkill /f /im MSOSYNC.EXE >nul 2>&1
 
-REM --------Deshabilitar servicios de actualizaciones
-REM reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\wuaserv" /v Start /t REG_DWORD /d 4 /f
-REM reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\uhssvc" /v Start /t REG_DWORD /d 4 /f
-REM reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\usosvc" /v Start /t REG_DWORD /d 4 /f
-REM reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\waasMedicSvc" /v Start /t REG_DWORD /d 4 /f
+REM --- Adobe Reader / Acrobat ---
+for %%a in (AdobeARMservice AGMService AGSService) do (
+    sc stop %%a >nul 2>&1
+    sc config %%a start=demand >nul 2>&1
+)
+taskkill /f /im armsvc.exe >nul 2>&1
+taskkill /f /im AdobeCollabSync.exe >nul 2>&1
 
-REM reg.exe add "HKLM\SYSTEM\CurrentControlSet\Services\wsearch" /v Start /t REG_DWORD /d 4 /f
-REM ----------------------------------------------------------------------------------------------------------------
+REM --- Google Update y Crash Handlers ---
+taskkill /f /im GoogleUpdate.exe >nul 2>&1
+taskkill /f /im GoogleCrashHandler.exe >nul 2>&1
+taskkill /f /im GoogleCrashHandler64.exe >nul 2>&1
 
+REM --- OpenVPN (Solo detener si no estas conectado) ---
+sc stop OpenVPNService >nul 2>&1
+sc stop OpenVPNServiceInteractive >nul 2>&1
+
+REM --- Procesos UWP residuales en segundo plano ---
+taskkill /f /im Microsoft.Photos.exe 	>nul 2>&1
+taskkill /f /im HelpPane.exe 			>nul 2>&1
+taskkill /f /im UserOOBEBroker.exe 		>nul 2>&1
+taskkill /f /im SgrmBroker.exe 			>nul 2>&1
+
+echo ============================================================================
+echo  Optimizacion completada. Servicios innecesarios detenidos y configurados.
+echo ============================================================================
+pause
 sc stop MySQL80
 sc stop wercplsupport
 
