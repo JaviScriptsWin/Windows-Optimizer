@@ -463,3 +463,9 @@ while ($true) {
         Clear-Host
     }
 }
+<# ver mas O&O ShutUp10
+
+The antispy tool for Windows 10 and 11!
+https://www.oo-software.com/en/shutup10
+
+#>
