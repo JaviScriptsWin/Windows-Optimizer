@@ -18,11 +18,11 @@ REM 1. NUEVOS SERVICIOS INNECESARIOS (IA, TELEFONIA, WIDGETS Y TELEMETRIA 2026)
 REM ============================================================================
 
 REM --- Inteligencia Artificial (Copilot, Recall y AI Fabric) ---
-sc stop WSAIFabricSvc >nul 2>&1
-sc config WSAIFabricSvc start=disabled >nul 2>&1
-sc stop AarSvc >nul 2>&1
-taskkill /f /im Copilot.exe >nul 2>&1
-taskkill /f /im AIHost.exe >nul 2>&1
+sc stop WSAIFabricSvc                      >nul 2>&1
+sc config WSAIFabricSvc start=disabled     >nul 2>&1
+sc stop AarSvc                             >nul 2>&1
+taskkill /f /im Copilot.exe                 >nul 2>&1
+taskkill /f /im AIHost.exe                 >nul 2>&1
 
 REM --- Telefonia y Sincronizacion Movil (Cross-Device / Enlace Movil) ---
 sc stop PhoneSvc >nul 2>&1
@@ -75,7 +75,7 @@ sc config WSearch start=disabled >nul 2>&1
 
 REM --- Servicios por sesion de usuario (usa powershell para evitar sufijos aleatorios) ---
 powershell -Command "Get-Service PimIndexMaintenanceSvc*, UserDataSvc*, UdkUserSvc*, UnistoreSvc*, OneSyncSvc* | Stop-Service -Force -ErrorAction SilentlyContinue" >nul 2>&1
-sc config OneSyncSvc start=demand >nul 2>&1
+sc config OneSyncSvc start=disabled >nul 2>&1
 
 REM ============================================================================
 REM 3. VIRTUALIZACION (HYPER-V) Y REDES AVANZADAS
@@ -123,24 +123,24 @@ sc stop XblAuthManager >nul 2>&1
 sc config XblAuthManager start=demand >nul 2>&1
 sc stop XblGameSave >nul 2>&1
 sc config XblGameSave start=demand >nul 2>&1
-sc stop XboxNetApiSvc >nul 2>&1
-sc config XboxNetApiSvc start=demand >nul 2>&1
-taskkill /f /im GameBar.exe >nul 2>&1
-taskkill /f /im GameBarFTServer.exe >nul 2>&1
+sc stop XboxNetApiSvc                         >nul 2>&1
+sc config XboxNetApiSvc start=demand         >nul 2>&1
+taskkill /f /im GameBar.exe                 >nul 2>&1
+taskkill /f /im GameBarFTServer.exe         >nul 2>&1
 
 REM --- Microsoft Edge (Procesos residentes y actualizadores) ---
 sc stop edgeupdate >nul 2>&1
-sc config edgeupdate start=demand >nul 2>&1
-sc stop MicrosoftEdgeElevationService >nul 2>&1
+sc config edgeupdate start=demand             >nul 2>&1
+sc stop MicrosoftEdgeElevationService         >nul 2>&1
 sc config MicrosoftEdgeElevationService start=demand >nul 2>&1
-taskkill /f /im msedge.exe >nul 2>&1
-taskkill /f /im MicrosoftEdgeUpdate.exe >nul 2>&1
+taskkill /f /im msedge.exe                     >nul 2>&1
+taskkill /f /im MicrosoftEdgeUpdate.exe         >nul 2>&1
 
 REM --- Microsoft Office Click-to-Run ---
-sc stop ClickToRunSvc >nul 2>&1
-sc config ClickToRunSvc start=demand >nul 2>&1
-taskkill /f /im OfficeClickToRun.exe >nul 2>&1
-taskkill /f /im MSOSYNC.EXE >nul 2>&1
+sc stop ClickToRunSvc                         >nul 2>&1
+sc config ClickToRunSvc start=demand             >nul 2>&1
+taskkill /f /im OfficeClickToRun.exe             >nul 2>&1
+taskkill /f /im MSOSYNC.EXE                 >nul 2>&1
 
 REM --- Adobe Reader / Acrobat ---
 for %%a in (AdobeARMservice AGMService AGSService) do (
@@ -167,6 +167,7 @@ taskkill /f /im SgrmBroker.exe 			>nul 2>&1
 
 echo ============================================================================
 echo  Optimizacion completada. Servicios innecesarios detenidos y configurados.
+echo  Si algo que necesitas ha dejado de funcionar, reinicia Windows. 
 echo ============================================================================
 pause
 sc stop MySQL80
