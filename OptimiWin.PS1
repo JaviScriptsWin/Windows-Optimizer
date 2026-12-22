@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 <#
 OptiWin.PS1 - Port de OptimiWin.ps1 (VBScript) a Windows PowerShell.
 Mantiene el menu y las opciones del original. Las operaciones destructivas
@@ -51,9 +51,9 @@ function Show-Banner {
     Clear-Host
     Write-Host ' +----------------------------------------------+'
     Write-Host ' |             LIMPIA OPTIMIZA                  |'
-    Write-Host ' |       WINDOWS 10/11 SCRIPT TWEAKER            |'
-    Write-Host ' |       Port PowerShell de OptimiWin            |'
-    Write-Host " |       $(Get-Date -Format 'dd/MM/yyyy')                         |"
+    Write-Host ' |       WINDOWS 10/11 SCRIPT TWEAKER           |'
+    Write-Host ' |          PowerShell de OptimiWin             |'
+    Write-Host " |       $(Get-Date -Format 'dd/MM/yyyy')                        |"
     Write-Host ' +----------------------------------------------+'
     Write-Host ' Ejecutado con permisos de Administrador.'
 }
@@ -71,17 +71,18 @@ function disableUAC {
     Start-Process UserAccountControlSettings.exe
 }
 function cleanSO {
+    BorraTempFirefoxChrome    ' incluye  CarpetaWinSxS'
     Write-Host 'Se abrira Liberador de espacio en disco. Selecciona las opciones deseadas.'
     Start-Process cleanmgr.exe
-}
+}  
 function noPWD {
     Start-Process control.exe -ArgumentList 'userpasswords2'
 }
 function optionalFeatures { Start-Process optionalfeatures.exe }
 function showKeyboardTips {
-    Start-Process 'https://support.microsoft.com/windows/keyboard-shortcuts-in-windows'
+    Start-Process 'https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows?utm_source=chatgpt.com'
 }
-function disableSpyware {
+function disableSpyware {       <# Actualizado en Dic 2026 #>
     if (-not (Confirm-Action 'Se modificara la telemetria, servicios, tareas y el fichero HOSTS. Continuar?')) { return }
     Set-RegDword 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection' 'AllowTelemetry' 0
     Set-RegDword 'HKLM:\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\DataCollection' 'AllowTelemetry' 0
@@ -91,18 +92,42 @@ function disableSpyware {
         Stop-Service $svc -Force -ErrorAction SilentlyContinue
         Set-Service $svc -StartupType Disabled -ErrorAction SilentlyContinue
     }
-    $tasks = @(
+   $tasks = @(
       '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser',
+      '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser Exp',
       '\Microsoft\Windows\Application Experience\ProgramDataUpdater',
+      '\Microsoft\Windows\Application Experience\StartupAppTask',
+      '\Microsoft\Windows\Application Experience\PcaPatchDbTask',
       '\Microsoft\Windows\Customer Experience Improvement Program\Consolidator',
       '\Microsoft\Windows\Customer Experience Improvement Program\KernelCeipTask',
       '\Microsoft\Windows\Customer Experience Improvement Program\Uploader',
-      '\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip'
+      '\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip',
+      '\Microsoft\Windows\Customer Experience Improvement Program\BthSQM',
+      '\Microsoft\Windows\Autochk\Proxy',
+      '\Microsoft\Windows\DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector',
+      '\Microsoft\Windows\DiskFootprint\Diagnostics',
+      '\Microsoft\Windows\Diagnosis\Scheduled',
+      '\Microsoft\Windows\Maintenance\WinSAT',
+      '\Microsoft\Windows\PI\Sqm-Tasks',
+      '\Microsoft\Windows\Windows Error Reporting\QueueReporting',
+      '\Microsoft\Windows\CloudExperienceHost\CreateObjectTask',
+      '\Microsoft\Windows\Device Information\Device',
+      '\Microsoft\Windows\Device Information\Device User',
+      '\Microsoft\Windows\Device Census\Device Census',
+      '\Microsoft\Windows\Maps\MapsUpdateTask',
+      '\Microsoft\Windows\Maps\MapsToastTask',
+      '\Microsoft\Windows\Feedback\Siuf\DmClient',
+      '\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload',
+      '\Microsoft\Windows\Power Efficiency Diagnostics\AnalyzeSystem',
+      '\Microsoft\Windows\ApplicationData\appuriverifierdaily',
+      '\Microsoft\Windows\ApplicationData\appuriverifierinstall',
+      '\Microsoft\Windows\Speech\SpeechModelDownloadTask'
     )
     foreach ($task in $tasks) { & schtasks.exe /Change /TN $task /DISABLE 2>$null | Out-Null }
-    # El original sobrescribia HOSTS. Esta version agrega los dominios sin destruir
+    # No  sobrescribe HOSTS. Esta version agrega los dominios sin destruir
     # entradas existentes ajenas a la lista.
-    $hosts = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'
+
+    $hosts = Join-Path $env:SystemRoot 'System32\drivers\etc\hosts'          'Actualizado en Dic 2026'
     $domains = @('vortex.data.microsoft.com','vortex-win.data.microsoft.com','telecommand.telemetry.microsoft.com',
       'oca.telemetry.microsoft.com','sqm.telemetry.microsoft.com','watson.telemetry.microsoft.com',
       'redir.metaservices.microsoft.com','choice.microsoft.com','df.telemetry.microsoft.com',
@@ -111,7 +136,20 @@ function disableSpyware {
       'telemetry.appex.bing.net','telemetry.urs.microsoft.com','settings-sandbox.data.microsoft.com',
       'vortex-sandbox.data.microsoft.com','survey.watson.microsoft.com','watson.live.com','watson.microsoft.com',
       'statsfe2.ws.microsoft.com','compatexchange.cloudapp.net','diagnostics.support.microsoft.com',
-      'corp.sts.microsoft.com','statsfe1.ws.microsoft.com','feedback.windows.com','feedback.search.microsoft.com')
+      'corp.sts.microsoft.com','statsfe1.ws.microsoft.com','feedback.windows.com','feedback.search.microsoft.com',
+      '65.55.108.23','65.39.117.230',
+      '23.218.212.69','134.170.30.202','137.116.81.24','204.79.197.200',
+      'v10.events.data.microsoft.com','v10c.events.data.microsoft.com',
+      'v10.vortex-win.data.microsoft.com','self.events.data.microsoft.com',
+      'functional.events.data.microsoft.com','browser.events.data.msn.com',
+      'watson.events.data.microsoft.com','watsonc.events.data.microsoft.com',
+      'umwatsonc.events.data.microsoft.com','*-umwatsonc.events.data.microsoft.com',
+      'oca.microsoft.com','kmwatsonc.events.data.microsoft.com',
+      '*-kmwatsonc.events.data.microsoft.com',
+      'ceuswatcab01.blob.core.windows.net','ceuswatcab02.blob.core.windows.net',
+      'eaus2watcab01.blob.core.windows.net','eaus2watcab02.blob.core.windows.net',
+      'weus2watcab01.blob.core.windows.net','weus2watcab02.blob.core.windows.net')
+
     $existing = Get-Content $hosts -ErrorAction SilentlyContinue
     foreach ($domain in $domains) {
         if ($existing -notmatch [regex]::Escape($domain)) { Add-Content -Path $hosts -Value "0.0.0.0 $domain" }
@@ -134,7 +172,6 @@ function showActivation {
     Start-Process cscript.exe -ArgumentList "//NoLogo `"$env:SystemRoot\System32\slmgr.vbs`" /xpr"
 }
 function activate30 {
-    Write-Warning 'El original ejecuta slmgr.vbs /ato treinta veces. Esto no sustituye una licencia valida.'
     if (-not (Confirm-Action 'Ejecutar el intento de activacion 30 veces?')) { return }
     1..30 | ForEach-Object {
         Write-Host "($_) Ejecutando slmgr.vbs /ato"
@@ -180,7 +217,7 @@ function powerSSD {
 function disableScheduler {
     if (Confirm-Action 'Deshabilitar completamente el servicio Programador de tareas? Puede afectar tareas esenciales.') {
         Set-RegDword 'HKLM:\SYSTEM\CurrentControlSet\Services\Schedule' 'Start' 4
-        Write-Warning 'Puede ser necesario restaurar el servicio desde el Registro o modo seguro.'
+        Write-Warning 'Programador de tareas, debe reiniciar para detenerlo'
     }
 }
 function disableIPv6 {
@@ -190,8 +227,28 @@ function disableIPv6 {
     }
 }
 function DisableWasteServices {
-    if (-not (Confirm-Action 'Deshabilitar/ajustar los servicios indicados en el original?')) { return }
-    $disabled = 'WSearch','SysMain','SSDPSRV','upnphost','RemoteRegistry','lfsvc','XboxGipSvc'
+    if (-not (Confirm-Action 'Deshabilitar servicios innecesarios ?')) { return }
+   # viejo $disabled = 'WSearch','SysMain','SSDPSRV','upnphost','RemoteRegistry','lfsvc','XboxGipSvc'
+
+    $disabled = 'WSearch','SysMain','SSDPSRV','upnphost','RemoteRegistry','lfsvc','XboxGipSvc',
+      'XblAuthManager','XblGameSave','XboxNetApiSvc','xbgm',
+      'MapsBroker','RetailDemo','wisvc','WMPNetworkSvc',
+      'PhoneSvc','Fax','WalletService','WiaRpc',
+      'PcaSvc','WerSvc','wercplsupport',
+      'lltdsvc','FDResPub','fdPHost',
+        'WwanSvc','RmSvc',
+      'SEMgrSvc','ScDeviceEnum',
+      'SensorDataService','SensrSvc','SensorService',
+      #'TabletInputService',
+      'FrameServer','stisvc',
+      'OneSyncSvc','PimIndexMaintenanceSvc',
+      'UnistoreSvc','UserDataSvc',
+      'CDPSvc','CDPUserSvc',
+      'TrkWks','PhoneSvc',
+      'AJRouter','ALG','NetTcpPortSharing',
+      'PNRPsvc','p2psvc','p2pimsvc','PNRPAutoReg',
+      'SNMPTRAP','WMPNetworkSvc'
+
     foreach ($svc in $disabled) {
         Stop-Service $svc -Force -ErrorAction SilentlyContinue
         Set-Service $svc -StartupType Disabled -ErrorAction SilentlyContinue
@@ -203,15 +260,58 @@ function DisableWasteServices {
       Where-Object PSChildName -Like 'CDPUserSvc*' |
       ForEach-Object { Set-RegDword $_.PSPath 'Start' 4 }
 }
+
+
 function AnchoBanda_QoS {
     $path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Psched'
-    $current = (Get-ItemProperty -Path $path -Name NonBestEffortLimit -ErrorAction SilentlyContinue).NonBestEffortLimit
-    $value = Read-Host "Porcentaje de ancho de banda reservado (recomendado 8; actual: $current)"
-    if ($value -match '^\d{1,3}$' -and [int]$value -le 100) {
-        Set-RegDword $path 'NonBestEffortLimit' ([int]$value)
-        Write-Host "Reservado el $value %."
-    } else { Write-Warning 'Valor no valido; introduce un entero entre 0 y 100.' }
+    $name = 'NonBestEffortLimit'
+NonBestEffortLimit
+    # Valor predeterminado
+    $currentValue = 'No configurado'
+
+    try {
+        # Crear clave si no existe
+        if (-not (Test-Path -LiteralPath $path)) {
+            New-Item -Path $path -Force -ErrorAction Stop | Out-Null
+        }
+
+        # Consultar registro
+        $regValue = Get-ItemPropertyValue `
+            -LiteralPath $path `
+            -Name $name `
+            -ErrorAction SilentlyContinue
+
+        if ($null -ne $regValue) {
+            $currentValue = [string]$regValue
+        }
+
+        $prompt = ' Introduce el % de ancho de banda reservado (recomendado 8; actual: ' + $currentValue + ')'     # Solicitar nuevo valor
+        $inputValue = Read-Host $prompt
+
+        # Validar entrada
+        if ($inputValue -notmatch '^(100|[0-9]{1,2})$') {
+            Write-Warning 'Valor no valido; introduce un entero entre 0 y 100.'
+            return
+        }
+
+        $newValue = [int]$inputValue
+
+        # Escribir como REG_DWORD
+        New-ItemProperty `
+            -LiteralPath $path `
+            -Name $name `
+            -Value $newValue `
+            -PropertyType DWord `
+            -Force `
+            -ErrorAction Stop | Out-Null
+
+        Write-Host "NonBestEffortLimit configurado en $newValue %." -ForegroundColor Green
+    }
+    catch {
+        Write-Host "Error al configurar QoS: $($_.Exception.Message)" -ForegroundColor Red
+    }
 }
+
 function Subir_conexiones_TCP {
     Set-RegDword 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' 'EnableConnectionRateLimiting' 0
     Write-Host 'Configuracion TCP aplicada.'
@@ -237,7 +337,8 @@ function BorraTempFirefoxChrome {
         Get-ChildItem $profiles -Directory -ErrorAction SilentlyContinue |
           ForEach-Object { Remove-Item (Join-Path $_.FullName 'cache2') -Recurse -Force -ErrorAction SilentlyContinue }
     }
-    & dism.exe /online /Cleanup-Image /StartComponentCleanup
+    CarpetaWinSxS
+
 }
 function DisableWindowsUpdate {
     Write-Warning 'Deshabilitar Windows Update impide recibir actualizaciones de seguridad.'
@@ -444,9 +545,9 @@ $actions = @{
  '40'={DeleteChromeIA}; '90'={Win11_Domains}
 }
 
-Show-Banner
+#Show-Banner
 while ($true) {
-    Write-Host ''
+    Write-Host ' '
     Write-Host $menu
     $choice = (Read-Host 'Selecciona una opcion').Trim()
     if ($choice -eq '0') { Write-Host 'Gracias por utilizar OptiWin. Hasta pronto.'; break }
@@ -459,11 +560,11 @@ while ($true) {
         Clear-Host
     } else {
         Write-Host 'Opcion invalida. Introduce uno de los numeros del menu.' -ForegroundColor Yellow
-        Start-Sleep -Seconds 1
+        Start-Sleep -Seconds 3
         Clear-Host
     }
 }
-<# ver mas O&O ShutUp10
+<# ver mas en O&O ShutUp10
 
 The antispy tool for Windows 10 and 11!
 https://www.oo-software.com/en/shutup10
