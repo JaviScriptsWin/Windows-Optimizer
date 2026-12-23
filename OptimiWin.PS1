@@ -1,6 +1,6 @@
 #requires -Version 5.1
 <#
-OptiWin.PS1 - Port de OptimiWin.ps1 (VBScript) a Windows PowerShell.
+OptiWin.PS1 -Version PowerShell del script original en Visual Basic Script
 Mantiene el menu y las opciones del original. Las operaciones destructivas
 conservan confirmaciones explicitas. Ejecutar en Windows PowerShell 5.1.
 #>
